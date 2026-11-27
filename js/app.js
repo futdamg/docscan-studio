@@ -771,6 +771,14 @@
     els.headerExportBtn.addEventListener('click', () => runPdfExport(false));
     els.sidebarExportBtn.addEventListener('click', () => runPdfExport(false));
     els.previewPdfBtn.addEventListener('click', () => runPdfExport(true));
+
+    // Guard against accidentally closing tab with unsaved scanned pages
+    window.addEventListener('beforeunload', (e) => {
+      if (state.pages.length > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
   }
 
   // =========================================================================

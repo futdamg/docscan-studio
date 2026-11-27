@@ -46,6 +46,8 @@
         c.width = w;
         c.height = h;
         const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
         ctx.drawImage(rawImg, 0, 0);
         const dataUrl = c.toDataURL('image/jpeg', 0.94);
         const img = await loadImageFromUrl(dataUrl);
@@ -59,6 +61,8 @@
       c.width = nw;
       c.height = nh;
       const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, nw, nh);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(rawImg, 0, 0, nw, nh);
@@ -80,11 +84,19 @@
 
     const disableWorker = configurePdfJsWorker();
     const arrayBuffer = await file.arrayBuffer();
-    const loadingTask = global.pdfjsLib.getDocument({
-      data: arrayBuffer,
-      disableWorker
-    });
-    const pdf = await loadingTask.promise;
+    let pdf;
+    try {
+      pdf = await global.pdfjsLib.getDocument({
+        data: arrayBuffer.slice(0),
+        disableWorker
+      }).promise;
+    } catch (workerErr) {
+      // Automatic fallback to main-thread PDF parsing if worker is blocked by environment
+      pdf = await global.pdfjsLib.getDocument({
+        data: arrayBuffer.slice(0),
+        disableWorker: true
+      }).promise;
+    }
     const baseName = file.name.replace(/\.pdf$/i, '');
     const results = [];
 
