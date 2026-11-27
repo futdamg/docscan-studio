@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocScan Studio — Scanner de Documentos & Conversor PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Hidden File Inputs -->
+  <input id="fileInput" type="file" accept="image/*,.pdf,application/pdf" multiple hidden />
+  <input id="cameraFileInput" type="file" accept="image/*" capture="environment" hidden />
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M16 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M20 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M8 21H6a2 2 0 0 1-2-2v-2" />
+            <line x1="5" y1="12" x2="19" y2="12" class="scan-beam" />
+            <line x1="8" y1="8" x2="16" y2="8" stroke-opacity="0.55" />
+            <line x1="8" y1="16" x2="13" y2="16" stroke-opacity="0.55" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">DocScan Studio</span>
+          <span class="brand-tag">Scanner &amp; PDF</span>
+        </div>
+      </div>
+
+      <div class="doc-title-wrap" title="Nome do arquivo PDF">
+        <svg class="doc-title-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <input id="docTitleInput" class="doc-title-input" type="text" value="Documento_Escaneado" aria-label="Nome do documento PDF" />
+        <span class="doc-title-ext">.pdf</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="pageCountPill" class="status-pill" aria-live="polite">
+        <span class="dot"></span>
+        <span id="pageCountText">0 páginas</span>
+      </div>
+
+      <button id="themeToggleBtn" class="icon-btn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+
+      <button id="headerAddBtn" class="btn btn-secondary" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Anexar</span>
+      </button>
+
+      <button id="headerExportBtn" class="btn btn-primary" type="button" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Exportar PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left / Center Stage -->
+    <section class="stage-area" aria-label="Organizador de páginas">
+      <!-- Empty State Hero -->
+      <div id="emptyState" class="empty-hero">
+        <div class="drop-card" id="heroDropZone" tabindex="0" role="button" aria-label="Selecionar ou arrastar fotos e PDFs">
+          <div class="privacy-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            100% local no navegador • Privacidade total
+          </div>
+
+          <div class="hero-illustration" aria-hidden="true">
+            <div class="hero-doc hero-doc-back"></div>
+            <div class="hero-doc hero-doc-front">
+              <div class="doc-line w-60"></div>
+              <div class="doc-line w-85"></div>
+              <div class="doc-line w-75"></div>
+              <div class="doc-line w-50"></div>
+              <div class="hero-scan-line"></div>
+            </div>
+          </div>
+
+          <h1>Transforme fotos em PDFs escaneados com nitidez profissional</h1>
+          <p class="hero-subtitle">
+            Anexe fotos do celular ou páginas de PDF, arraste para escolher a ordem e aplique o filtro de scanner que remove sombras e deixa o texto super nítido.
+          </p>
+
+          <div class="hero-actions">
+            <button id="heroSelectBtn" class="btn btn-primary btn-lg" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Selecionar Fotos ou PDF
+            </button>
+
+            <button id="heroCameraBtn" class="btn btn-secondary btn-lg" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+              Usar Câmera
+            </button>
+
+            <button id="heroDemoBtn" class="btn btn-ghost btn-lg" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+              </svg>
+              Testar com Exemplo
+            </button>
+          </div>
+
+          <p class="hero-hint">
+            Suporta <strong>JPG, PNG, WebP e PDF</strong> • Arraste arquivos aqui ou pressione <kbd>Ctrl</kbd> + <kbd>V</kbd> para colar
+          </p>
+        </div>
+
+        <div class="feature-strip">
+          <div class="feature-chip">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            </span>
+            <div>
+              <strong>Filtro Scanner Real</strong>
+              <span>Remove sombras e realça letras</span>
+            </div>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            </span>
+            <div>
+              <strong>Ordem Livre</strong>
+              <span>Arraste e solte para reordenar</span>
+            </div>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            </span>
+            <div>
+              <strong>Recorte &amp; Rotação</strong>
+              <span>Ajuste cada página individualmente</span>
+            </div>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <div>
+              <strong>PDF Pronto</strong>
+              <span>A4, Carta ou tamanho original</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Pages Workspace -->
+      <div id="pagesWorkspace" class="pages-workspace hidden">
+        <div class="stage-toolbar">
+          <div class="toolbar-group">
+            <button id="stageAddBtn" class="btn btn-primary btn-sm" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Adicionar Páginas
+            </button>
+            <button id="stageCameraBtn" class="btn btn-secondary btn-sm" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              Câmera
+            </button>
+            <span class="toolbar-tip">Arraste os cartões para mudar a ordem</span>
+          </div>
+
+          <div class="toolbar-group">
+            <button id="reverseOrderBtn" class="btn btn-ghost btn-sm" type="button" title="Inverter ordem das páginas">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+              Inverter
+            </button>
+            <button id="sortNameBtn" class="btn btn-ghost btn-sm" type="button" title="Ordenar páginas pelo nome do arquivo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+              A–Z
+            </button>
+            <div class="grid-size-toggle" role="group" aria-label="Tamanho da grade">
+              <button type="button" class="size-btn" data-grid-size="compact" title="Grade compacta">P</button>
+              <button type="button" class="size-btn active" data-grid-size="medium" title="Grade média">M</button>
+              <button type="button" class="size-btn" data-grid-size="large" title="Grade grande">G</button>
+            </div>
+            <button id="clearAllBtn" class="btn btn-danger-ghost btn-sm" type="button" title="Remover todas as páginas">
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        <div id="pagesGrid" class="pages-grid size-medium" role="list" aria-label="Lista ordenada de páginas"></div>
+      </div>
+    </section>
+
+    <!-- Right Inspector Sidebar -->
+    <aside class="inspector-panel" aria-label="Painel de filtro e exportação">
+      <div class="inspector-tabs" role="tablist">
+        <button id="tabFilterBtn" class="tab-btn active" role="tab" aria-selected="true" data-tab="filter" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          Filtro Scanner
+        </button>
+        <button id="tabPdfBtn" class="tab-btn" role="tab" aria-selected="false" data-tab="pdf" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Configurar PDF
+        </button>
+      </div>
+
+      <!-- TAB 1: SCANNER FILTER -->
+      <div id="filterTabContent" class="inspector-body">
+        <div id="noSelectionNotice" class="empty-inspector">
+          <div class="empty-inspector-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </div>
+          <h3>Nenhuma página selecionada</h3>
+          <p>Anexe fotos ou carregue um exemplo para ajustar o filtro de scanner em tempo real.</p>
+        </div>
+
+        <div id="filterControls" class="filter-controls hidden">
+          <!-- Selected Page Preview -->
+          <div class="inspector-preview-card">
+            <div class="preview-header">
+              <span id="selectedPageLabel" class="preview-label">Página 01</span>
+              <div class="preview-header-actions">
+                <button id="holdOriginalBtn" class="mini-pill-btn" type="button" title="Segure para ver a foto original">
+                  Segurar: Original
+                </button>
+                <button id="openCompareBtn" class="mini-pill-btn accent" type="button" title="Comparar Antes e Depois em tela cheia">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                  Antes / Depois
+                </button>
+              </div>
+            </div>
+            <div class="preview-canvas-wrap" id="inspectorPreviewWrap">
+              <canvas id="inspectorPreviewCanvas"></canvas>
+              <span id="previewModeBadge" class="preview-mode-badge">Scanner Mágico</span>
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="control-section">
+            <div class="section-label">Modo de Escaneamento</div>
+            <div class="preset-grid" id="presetGrid">
+              <button type="button" class="preset-card active" data-preset="magic">
+                <span class="preset-swatch swatch-magic"></span>
+                <span class="preset-name">Scanner Mágico</span>
+                <span class="preset-sub">Cor limpa</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="bw">
+                <span class="preset-swatch swatch-bw"></span>
+                <span class="preset-name">Texto P&amp;B</span>
+                <span class="preset-sub">Ultra nítido</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="gray">
+                <span class="preset-swatch swatch-gray"></span>
+                <span class="preset-name">Tons de Cinza</span>
+                <span class="preset-sub">Documento</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="enhanced">
+                <span class="preset-swatch swatch-enhanced"></span>
+                <span class="preset-name">Foto+</span>
+                <span class="preset-sub">Realce suave</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="original">
+                <span class="preset-swatch swatch-original"></span>
+                <span class="preset-name">Original</span>
+                <span class="preset-sub">Sem filtro</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Fine-tuning Sliders -->
+          <div class="control-section">
+            <div class="section-label-row">
+              <span class="section-label">Ajuste Fino da Nitidez</span>
+              <button id="resetFilterBtn" class="text-link-btn" type="button">Resetar</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderCleanup">Limpeza de Fundo (Papel Branco)</label>
+                <span id="valCleanup" class="slider-val">82%</span>
+              </div>
+              <input id="sliderCleanup" type="range" min="0" max="100" value="82" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderSharpness">Nitidez do Texto</label>
+                <span id="valSharpness" class="slider-val">65%</span>
+              </div>
+              <input id="sliderSharpness" type="range" min="0" max="100" value="65" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderContrast">Contraste</label>
+                <span id="valContrast" class="slider-val">+28</span>
+              </div>
+              <input id="sliderContrast" type="range" min="-50" max="100" value="28" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderBrightness">Brilho</label>
+                <span id="valBrightness" class="slider-val">+6</span>
+              </div>
+              <input id="sliderBrightness" type="range" min="-50" max="50" value="6" />
+            </div>
+          </div>
+
+          <!-- Geometry Actions -->
+          <div class="control-section">
+            <div class="section-label">Orientação e Recorte</div>
+            <div class="geometry-row">
+              <button id="rotateLeftBtn" class="geo-btn" type="button" title="Girar 90° à esquerda">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>-90°</span>
+              </button>
+              <button id="rotateRightBtn" class="geo-btn" type="button" title="Girar 90° à direita">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                <span>+90°</span>
+              </button>
+              <button id="flipHBtn" class="geo-btn" type="button" title="Espelhar horizontalmente">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/></svg>
+                <span>Espelhar</span>
+              </button>
+              <button id="openCropBtn" class="geo-btn accent" type="button" title="Recortar bordas da imagem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                <span>Recortar</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="applyAllBtn" class="btn btn-secondary btn-block" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Aplicar este filtro em todas as páginas
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: PDF CONFIG -->
+      <div id="pdfTabContent" class="inspector-body hidden">
+        <div class="control-section">
+          <div class="section-label">Tamanho da Página</div>
+          <div class="segmented-3" id="pdfPageSizeGroup">
+            <button type="button" class="seg-btn active" data-value="a4">A4</button>
+            <button type="button" class="seg-btn" data-value="letter">Carta</button>
+            <button type="button" class="seg-btn" data-value="fit">Original</button>
+          </div>
+        </div>
+
+        <div class="control-section" id="pdfOrientSection">
+          <div class="section-label">Orientação</div>
+          <div class="segmented-3" id="pdfOrientGroup">
+            <button type="button" class="seg-btn active" data-value="auto">Auto</button>
+            <button type="button" class="seg-btn" data-value="portrait">Retrato</button>
+            <button type="button" class="seg-btn" data-value="landscape">Paisagem</button>
+          </div>
+        </div>
+
+        <div class="control-section" id="pdfMarginSection">
+          <div class="section-label">Margens</div>
+          <div class="segmented-3" id="pdfMarginGroup">
+            <button type="button" class="seg-btn" data-value="0">Sem margem</button>
+            <button type="button" class="seg-btn active" data-value="8">Pequena</button>
+            <button type="button" class="seg-btn" data-value="15">Padrão</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="section-label">Qualidade &amp; Peso do Arquivo</div>
+          <div class="quality-list" id="pdfQualityGroup">
+            <button type="button" class="quality-card" data-value="high">
+              <div>
+                <strong>Alta (Impressão)</strong>
+                <span>Máxima nitidez para textos pequenos</span>
+              </div>
+              <span class="radio-dot"></span>
+            </button>
+            <button type="button" class="quality-card active" data-value="balanced">
+              <div>
+                <strong>Equilibrada (Recomendado)</strong>
+                <span>Ótima nitidez com tamanho leve</span>
+              </div>
+              <span class="radio-dot"></span>
+            </button>
+            <button type="button" class="quality-card" data-value="compact">
+              <div>
+                <strong>Compacta (WhatsApp / Email)</strong>
+                <span>Arquivo bem leve para envio rápido</span>
+              </div>
+              <span class="radio-dot"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <label class="toggle-row" for="togglePageNumbers">
+            <div>
+              <strong>Numerar páginas no rodapé</strong>
+              <span>Exibe "Página 1 de N" discretamente</span>
+            </div>
+            <input id="togglePageNumbers" type="checkbox" class="toggle-input" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="pdf-cta-stack">
+          <button id="previewPdfBtn" class="btn btn-secondary btn-block" type="button" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            Pré-visualizar PDF
+          </button>
+          <button id="sidebarExportBtn" class="btn btn-primary btn-block btn-lg" type="button" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Gerar e Baixar PDF
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Global Drag & Drop Overlay -->
+  <div id="globalDropOverlay" class="global-drop-overlay hidden" aria-hidden="true">
+    <div class="global-drop-box">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <h2>Solte suas fotos ou PDFs aqui</h2>
+      <p>As novas páginas serão adicionadas automaticamente ao documento</p>
+    </div>
+  </div>
+
+  <!-- Processing Progress Overlay -->
+  <div id="progressOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+    <div class="progress-card">
+      <div class="spinner"></div>
+      <h3 id="progressTitle">Gerando PDF...</h3>
+      <p id="progressSub">Aplicando filtro de nitidez nas páginas</p>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Before / After Split Comparison -->
+  <div id="compareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-sheet modal-xl">
+      <div class="modal-header">
+        <div>
+          <h3 id="compareTitle">Comparação Antes / Depois</h3>
+          <p class="modal-sub">Arraste a barra central para ver a melhoria de nitidez do filtro scanner</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="compareModal" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body compare-body">
+        <div id="compareStage" class="compare-stage">
+          <canvas id="compareAfterCanvas" class="compare-canvas"></canvas>
+          <div id="compareBeforeClip" class="compare-before-clip">
+            <canvas id="compareBeforeCanvas" class="compare-canvas"></canvas>
+          </div>
+          <span class="compare-tag tag-left">Foto Original</span>
+          <span class="compare-tag tag-right" id="compareFilterTag">Escaneado</span>
+          <div id="compareDivider" class="compare-divider" role="slider" aria-label="Divisor Antes e Depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <div class="compare-handle">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="compare-quick-presets" id="comparePresetBar"></div>
+        <button class="btn btn-primary" data-close-modal="compareModal" type="button">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Interactive Crop Tool -->
+  <div id="cropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <div class="modal-sheet modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="cropTitle">Recortar Página</h3>
+          <p class="modal-sub">Arraste os cantos para remover bordas, mesas ou excessos ao redor do papel</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="cropModal" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body crop-body">
+        <div id="cropContainer" class="crop-container">
+          <canvas id="cropCanvas"></canvas>
+          <div id="cropOverlayBox" class="crop-selection">
+            <div class="crop-grid-lines"></div>
+            <div class="crop-handle nw" data-handle="nw"></div>
+            <div class="crop-handle ne" data-handle="ne"></div>
+            <div class="crop-handle sw" data-handle="sw"></div>
+            <div class="crop-handle se" data-handle="se"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="crop-ratio-btns">
+          <button type="button" class="btn btn-ghost btn-sm" id="cropResetBtn">Sem recorte (100%)</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cropTrimBtn">Aparar bordas (5%)</button>
+        </div>
+        <div class="modal-footer-right">
+          <button class="btn btn-secondary" data-close-modal="cropModal" type="button">Cancelar</button>
+          <button id="cropApplyBtn" class="btn btn-primary" type="button">Aplicar Recorte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Camera Capture -->
+  <div id="cameraModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="modal-sheet modal-md">
+      <div class="modal-header">
+        <div>
+          <h3 id="cameraTitle">Capturar Documento com Câmera</h3>
+          <p class="modal-sub">Enquadre a folha em um local bem iluminado e clique em Fotografar</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="cameraModal" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body camera-body">
+        <div class="camera-viewport">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-guide-frame" aria-hidden="true"></div>
+          <div id="cameraFlash" class="camera-flash"></div>
+        </div>
+        <p id="cameraStatusMsg" class="camera-status"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="cameraFallbackBtn" class="btn btn-ghost btn-sm" type="button">Usar câmera do sistema</button>
+        <div class="modal-footer-right">
+          <button class="btn btn-secondary" data-close-modal="cameraModal" type="button">Fechar</button>
+          <button id="cameraSnapBtn" class="btn btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            Fotografar Página
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PDF Preview -->
+  <div id="pdfPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pdfPreviewTitle">
+    <div class="modal-sheet modal-xl">
+      <div class="modal-header">
+        <div>
+          <h3 id="pdfPreviewTitle">Pré-visualização do PDF</h3>
+          <p id="pdfPreviewMeta" class="modal-sub">Pronto para download</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="pdfPreviewModal" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body pdf-preview-body">
+        <iframe id="pdfPreviewFrame" title="Pré-visualização do documento PDF"></iframe>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-sub">Confira a ordem e a nitidez antes de salvar</span>
+        <div class="modal-footer-right">
+          <button class="btn btn-secondary" data-close-modal="pdfPreviewModal" type="button">Voltar</button>
+          <a id="pdfModalDownloadBtn" class="btn btn-primary" download="Documento_Escaneado.pdf" href="#">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar PDF
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Local Bundled Libraries (works offline & file://) -->
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/scanner-engine.js"></script>
+  <script src="js/pdf-service.js"></script>
+  <script src="js/ui-modals.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

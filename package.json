@@ -1,0 +1,17 @@
+{
+  "name": "pdf-scanner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "pdfjs-dist": "^3.11.174"
+  }
+}
